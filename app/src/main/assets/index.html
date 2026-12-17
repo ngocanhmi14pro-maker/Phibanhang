@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tính phí sàn</title>
+<style>
+  :root {
+    --bg: #f3f6f5;
+    --card: #ffffff;
+    --text: #12201e;
+    --muted: #5b6b68;
+    --line: #d5dedc;
+    --brand: #0f766e;
+    --brand-soft: #e1f3f0;
+    --good: #0f7a3d;
+    --bad: #c62828;
+    --bad-soft: #fdeaea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1716;
+      --card: #172322;
+      --text: #e8f1ef;
+      --muted: #9bb0ac;
+      --line: #2a3b39;
+      --brand: #2dd4bf;
+      --brand-soft: #123a36;
+      --good: #4ade80;
+      --bad: #ff8a80;
+      --bad-soft: #3a1c1c;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Roboto", "Segoe UI", sans-serif; }
+  body { padding: 0 0 32px; }
+  header { background: var(--brand); color: #fff; padding: 16px 18px 14px; }
+  @media (prefers-color-scheme: dark) { header { color: #04201c; } }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+  main { padding: 14px; max-width: 560px; margin: 0 auto; }
+  .card { background: var(--card); border-radius: 16px; padding: 16px;
+    margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 12px; font-size: 14px; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--muted); }
+  label { display: block; font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 12.5px; display: block; margin-top: 1px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .inp { position: relative; }
+  .inp input { width: 100%; font-size: 22px; font-weight: 600; padding: 12px 52px 12px 14px;
+    border: 2px solid var(--line); border-radius: 12px; background: var(--bg);
+    color: var(--text); outline: none; }
+  .inp input:focus { border-color: var(--brand); background: var(--card); }
+  .inp .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; color: var(--muted); font-weight: 600; pointer-events: none; }
+  .row { display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid var(--line); gap: 12px; }
+  .row:last-child { border-bottom: none; }
+  .row .name { font-size: 15px; }
+  .row .name small { display: block; color: var(--muted); font-size: 12px; }
+  .row .val { font-size: 19px; font-weight: 700; text-align: right; white-space: nowrap; }
+  .profit .val.pos { color: var(--good); }
+  .profit .val.neg { color: var(--bad); }
+  .min { background: var(--brand-soft); border-radius: 12px; padding: 14px; margin-top: 4px; }
+  .min .name { font-size: 15px; font-weight: 600; }
+  .min .name small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .min .big { font-size: 30px; font-weight: 800; color: var(--brand); margin-top: 6px; }
+  .warn { background: var(--bad-soft); color: var(--bad); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; margin-bottom: 12px; display: none; }
+  button { width: 100%; font-size: 16px; font-weight: 600; padding: 13px; border-radius: 12px;
+    border: 2px solid var(--line); background: transparent; color: var(--muted); }
+  button:active { background: var(--line); }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tính phí sàn</h1>
+  <p>Tính lãi và giá bán tối thiểu · chạy không cần mạng</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Nhập số liệu</h2>
+
+    <div class="field">
+      <label for="cost">Giá nhập</label>
+      <div class="inp">
+        <input id="cost" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        <span class="unit">đ</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="price">Giá bán</label>
+      <div class="inp">
+        <input id="price" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        <span class="unit">đ</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fee">Phí sàn
+        <span class="hint">Gộp phí cố định + hoa hồng liên kết vào đây</span>
+      </label>
+      <div class="inp">
+        <input id="fee" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="want">Lãi mong muốn</label>
+      <div class="inp">
+        <input id="want" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        <span class="unit">đ</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Kết quả</h2>
+    <div class="warn" id="warn"></div>
+
+    <div class="row">
+      <div class="name">Phí sàn<small>Giá bán × % phí</small></div>
+      <div class="val" id="rFee">–</div>
+    </div>
+    <div class="row">
+      <div class="name">Tiền nhận về<small>Giá bán − phí sàn</small></div>
+      <div class="val" id="rNet">–</div>
+    </div>
+    <div class="row profit">
+      <div class="name">Tiền lãi<small>Tiền nhận về − giá nhập</small></div>
+      <div class="val" id="rProfit">–</div>
+    </div>
+
+    <div class="min">
+      <div class="name">Giá bán tối thiểu
+        <small>Để đạt lãi mong muốn (làm tròn lên)</small>
+      </div>
+      <div class="big" id="rMin">–</div>
+    </div>
+  </section>
+
+  <button id="clear" type="button">Xoá hết số đã nhập</button>
+  <div class="foot">Số đã nhập được lưu ngay trên máy của bạn.</div>
+</main>
+
+<script>
+(function () {
+  var KEY = "tinh_phi_san_v1";
+  var ids = ["cost", "price", "fee", "want"];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+
+  var nf = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
+  function money(n) {
+    var r = Math.round(n);
+    if (r === 0) r = 0; // tránh "-0"
+    return nf.format(r) + " đ";
+  }
+
+  // Chuỗi số tiền "1.234.567" -> 1234567
+  function parseMoney(s) {
+    var d = String(s || "").replace(/[^\d]/g, "");
+    return d === "" ? NaN : parseInt(d, 10);
+  }
+  // Chuỗi % "12,5" hoặc "12.5" -> 12.5
+  function parsePct(s) {
+    var t = String(s || "").replace(",", ".").replace(/[^\d.]/g, "");
+    var parts = t.split(".");
+    if (parts.length > 2) t = parts[0] + "." + parts.slice(1).join("");
+    return t === "" || t === "." ? NaN : parseFloat(t);
+  }
+  function cleanPctText(s) {
+    var t = String(s || "").replace(",", ".").replace(/[^\d.]/g, "");
+    var parts = t.split(".");
+    if (parts.length > 2) t = parts[0] + "." + parts.slice(1).join("");
+    return t.replace(".", ",");
+  }
+
+  function formatMoneyInput(input) {
+    var n = parseMoney(input.value);
+    input.value = isNaN(n) ? "" : nf.format(n);
+  }
+
+  function save() {
+    try {
+      var data = {};
+      ids.forEach(function (id) { data[id] = el[id].value; });
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      ids.forEach(function (id) { if (data[id] != null) el[id].value = data[id]; });
+    } catch (e) {}
+  }
+
+  var out = {
+    fee: document.getElementById("rFee"),
+    net: document.getElementById("rNet"),
+    profit: document.getElementById("rProfit"),
+    min: document.getElementById("rMin"),
+    warn: document.getElementById("warn")
+  };
+
+  function calc() {
+    var cost = parseMoney(el.cost.value);
+    var price = parseMoney(el.price.value);
+    var pct = parsePct(el.fee.value);
+    var want = parseMoney(el.want.value);
+
+    var c = isNaN(cost) ? 0 : cost;
+    var p = isNaN(price) ? 0 : price;
+    var f = isNaN(pct) ? 0 : pct;
+    var w = isNaN(want) ? 0 : want;
+
+    var msg = "";
+    var rate = f / 100;
+
+    // Phí sàn, tiền nhận về, tiền lãi
+    var fee = p * rate;
+    var net = p - fee;
+    var profit = net - c;
+
+    if (isNaN(price)) {
+      out.fee.textContent = "–";
+      out.net.textContent = "–";
+      out.profit.textContent = "–";
+      out.profit.className = "val";
+    } else {
+      out.fee.textContent = money(fee);
+      out.net.textContent = money(net);
+      out.profit.textContent = money(profit);
+      out.profit.className = "val " + (profit < 0 ? "neg" : "pos");
+    }
+
+    // Giá bán tối thiểu = (giá nhập + lãi mong muốn) / (1 − % phí), làm tròn lên
+    if (f >= 100) {
+      out.min.textContent = "–";
+      msg = "Phí sàn phải nhỏ hơn 100% thì mới tính được giá bán tối thiểu.";
+    } else if (isNaN(cost) && isNaN(want)) {
+      out.min.textContent = "–";
+    } else {
+      var minPrice = Math.ceil((c + w) / (1 - rate) - 1e-7);
+      out.min.textContent = money(minPrice);
+    }
+
+    if (msg) { out.warn.textContent = msg; out.warn.style.display = "block"; }
+    else { out.warn.style.display = "none"; }
+  }
+
+  ["cost", "price", "want"].forEach(function (id) {
+    el[id].addEventListener("input", function () {
+      formatMoneyInput(el[id]); calc(); save();
+    });
+  });
+  el.fee.addEventListener("input", function () {
+    el.fee.value = cleanPctText(el.fee.value); calc(); save();
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    if (!confirm("Xoá hết số đã nhập?")) return;
+    ids.forEach(function (id) { el[id].value = ""; });
+    save(); calc();
+  });
+
+  load();
+  calc();
+})();
+</script>
+</body>
+</html>
